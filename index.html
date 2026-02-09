@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Previsão do Tempo ADS</title>
+    <style>
+        /* Estilo Neubrutalista que você gosta */
+        body {
+            background-color: #8ce9cc;
+            font-family: 'Arial', sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border: 4px solid #000;
+            box-shadow: 10px 10px 0px #000;
+            text-align: center;
+            width: 320px;
+        }
+        input {
+            width: 80%;
+            padding: 10px;
+            border: 3px solid #000;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+        button {
+            background: #000;
+            color: #fff;
+            padding: 10px 20px;
+            border: none;
+            cursor: pointer;
+            font-weight: bold;
+            width: 88%;
+        }
+        button:hover {
+            background: #333;
+        }
+        #resultado {
+            margin-top: 20px;
+            display: none; /* Começa escondido */
+        }
+        .temp {
+            font-size: 3rem;
+            font-weight: bold;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>Clima / Tempo 🌤️</h1>
+        <input type="text" id="cidade" placeholder="Digite a cidade...">
+        <button onclick="buscarClima()">BUSCAR AGORA</button>
+
+        <div id="resultado">
+            <h2 id="nomeCidade">---</h2>
+            <p class="temp"><span id="valorTemp">0</span>°C</p>
+            <p id="desc" style="text-transform: capitalize;">---</p>
+            <p>Umidade: <span id="umi">0</span>%</p>
+            <img id="icone" src="" alt="clima">
+        </div>
+    </div>
+
+    <script>
+        async function buscarClima() {
+            const cidade = document.getElementById('cidade').value;
+            const chave = "33ff30797aa5673bde141ad56f490ae8"; // Sua chave atualizada
+            const url = `https://api.openweathermap.org/data/2.5/weather?q=${cidade}&units=metric&lang=pt_br&appid=${chave}`;
+
+            if (!cidade) {
+                alert("Por favor, digite o nome de uma cidade!");
+                return;
+            }
+
+            try {
+                const response = await fetch(url);
+                const dados = await response.json();
+
+                if (dados.cod === "404") {
+                    alert("Cidade não encontrada!");
+                    return;
+                }
+
+                // Preencher os dados na tela
+                document.getElementById('nomeCidade').innerText = dados.name;
+                document.getElementById('valorTemp').innerText = Math.round(dados.main.temp);
+                document.getElementById('desc').innerText = dados.weather[0].description;
+                document.getElementById('umi').innerText = dados.main.humidity;
+                document.getElementById('icone').src = `https://openweathermap.org/img/wn/${dados.weather[0].icon}@2x.png`;
+
+                // Mostrar a div de resultado
+                document.getElementById('resultado').style.display = 'block';
+
+            } catch (error) {
+                alert("Erro ao buscar dados. Verifique sua internet.");
+            }
+        }
+    </script>
+</body>
+</html>
